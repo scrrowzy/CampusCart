@@ -1,0 +1,118 @@
+/* ==================== ORDER HISTORY STYLES ==================== */
+
+#orderHistoryPopup .popup-content {
+  padding: 20px;
+}
+
+.order-count-badge {
+  background: #ff6f4f;
+  color: white;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-left: 8px;
+}
+
+/* Clear button */
+.clear-history-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.clear-history-btn:hover {
+  background: #dc2626;
+}
+
+/* Order items */
+.order-item {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.order-date {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+/* Product item in history */
+.history-product-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.history-product-item:hover {
+  background: #f1f5f9;
+}
+
+.history-product-item img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+
+.history-product-name {
+  font-weight: 500;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.deleted-tag {
+  background: #fee2e2;
+  color: #ef4444;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.history-product-seller {
+  font-size: 11px;
+  color: #666;
+}
+
+.order-total {
+  text-align: right;
+  font-weight: 600;
+  margin-top: 10px;
+  color: #ff6f4f;
+}
+
+.empty-history {
+  text-align: center;
+  color: #999;
+  padding: 40px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .order-item {
+    padding: 12px;
+  }
+  
+  .history-product-item {
+    padding: 8px;
+  }
+  
+  .history-product-item img {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Cart - Login</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .forgot-password {
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 20px;
+    }
+    .forgot-password a {
+      color: #ff6f4f;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <div class="login-card">
+        <h4 class="brand">Campus Cart</h4>
+        <p class="welcome">Welcome back!</p>
+        <h2>Log in</h2>
+        
+        <form id="loginForm">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email" required>
+          
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+          
+          <div class="forgot-password">
+            <a href="forgot-password.html">Forgot password?</a>
+          </div>
+          
+          <button type="submit">Log in →</button>
+        </form>
+        
+        <p class="signup">
+          Don't have an account?
+          <a href="signup.html">Sign up</a>
+        </p>
+      </div>
+    </div>
+    
+    <div class="right">
+      <img src="./illustration/logo.png" class="logo">
+      <img src="./illustration/login.png" class="main-img">
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyAXJLbWvwHUrqJV2IFlZUy7onkpU6l-Wdw",
+      authDomain: "campuscart-70a76.firebaseapp.com",
+      projectId: "campuscart-70a76",
+      storageBucket: "campuscart-70a76.firebasestorage.app",
+      messagingSenderId: "1023538359040",
+      appId: "1:1023538359040:web:1086530f8caf9b84ba21e5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerText;
+      
+      submitBtn.innerText = 'Logging in...';
+      submitBtn.disabled = true;
+      
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("email", userCredential.user.email);
+        localStorage.setItem("username", user ? user.username : email.split('@')[0]);
+        localStorage.setItem("userId", userCredential.user.uid);
+        
+        window.location.href = "home.html";
+      } catch (error) {
+        let message = "Login failed. ";
+        if (error.code === 'auth/user-not-found') message = "No account found with this email.";
+        else if (error.code === 'auth/wrong-password') message = "Incorrect password.";
+        else if (error.code === 'auth/invalid-email') message = "Invalid email format.";
+        else message += error.message;
+        
+        alert(message);
+      } finally {
+        submitBtn.innerText = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

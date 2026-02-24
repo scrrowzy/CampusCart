@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Cart - Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container signup-page">
+    <div class="left">
+      <img src="./illustration/signup.png" class="main-img" alt="Sign Up" onerror="this.src='https://via.placeholder.com/500x400?text=Sign+Up'">
+    </div>
+    
+    <div class="right">
+      <div class="login-card">
+        <h4 class="brand">Campus Cart</h4>
+        <p class="welcome">Create your account</p>
+        <h2>Sign Up</h2>
+        
+        <form id="signupForm">
+          <label>Username</label>
+          <input type="text" id="username" required placeholder="Choose a username">
+          
+          <label>Email</label>
+          <input type="email" id="email" required placeholder="Enter your email">
+          
+          <label>Password</label>
+          <input type="password" id="password" required placeholder="Choose a password (min. 6 characters)">
+          
+          <button type="submit">Sign Up →</button>
+        </form>
+        
+        <p class="signup">
+          Already have an account?
+          <a href="index.html">Log in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    
+    // Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyAXJLbWvwHUrqJV2IFlZUy7onkpU6l-Wdw",
+        authDomain: "campuscart-70a76.firebaseapp.com",
+        projectId: "campuscart-70a76",
+        storageBucket: "campuscart-70a76.firebasestorage.app",
+        messagingSenderId: "1023538359040",
+        appId: "1:1023538359040:web:1086530f8caf9b84ba21e5"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Default products
+    const DEFAULT_PRODUCTS = [
+        {
+            name: 'iPhone',
+            category: 'gadgets',
+            image: './illustration/laptop.png',
+            condition: 'Brand New',
+            description: 'A high-quality smartphone with great features.',
+            price: 5000,
+            userAdded: true,
+            seller: 'System',
+            sellerEmail: 'system@campuscart.com'
+        },
+        {
+            name: 'Black Tshirt',
+            category: 'clothing',
+            image: './illustration/tshirt.png',
+            condition: 'Brand New',
+            description: 'Classic black t-shirt, comfortable cotton fabric.',
+            price: 600,
+            userAdded: true,
+            seller: 'System',
+            sellerEmail: 'system@campuscart.com'
+        },
+        {
+            name: 'Black Shoes',
+            category: 'shoes',
+            image: './illustration/shoes.png',
+            condition: 'Brand New',
+            description: 'Stylish black shoes for everyday wear.',
+            price: 1000,
+            userAdded: true,
+            seller: 'System',
+            sellerEmail: 'system@campuscart.com'
+        },
+        {
+            name: 'ICCT Uniform',
+            category: 'uniform',
+            image: './illustration/uniform.png',
+            condition: 'Brand New',
+            description: 'Complete ICCT school uniform, perfect condition.',
+            price: 700,
+            userAdded: true,
+            seller: 'System',
+            sellerEmail: 'system@campuscart.com'
+        }
+    ];
+
+    // Handle signup form submission
+    document.getElementById("signupForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerText;
+        
+        // Validation
+        if (!username || !email || !password) {
+            alert("Please fill in all fields.");
+            return;
+        }
+        
+        if (password.length < 6) {
+            alert("Password must be at least 6 characters long.");
+            return;
+        }
+        
+        submitBtn.innerText = 'Creating account...';
+        submitBtn.disabled = true;
+        
+        try {
+            // Create user in Firebase Auth
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            console.log("User created in Firebase:", userCredential.user.email);
+            
+            // SAVE USER TO LOCALSTORAGE - THIS WAS MISSING!
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Check if user already exists
+            const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            
+            if (!existingUser) {
+                // Add new user with username
+                users.push({
+                    username: username,
+                    email: email,
+                    password: password,
+                    createdAt: new Date().toISOString()
+                });
+                
+                localStorage.setItem('users', JSON.stringify(users));
+                console.log("User saved to localStorage with username:", username);
+            }
+            
+            // Initialize products in localStorage if not exists
+            if (!localStorage.getItem("products")) {
+                localStorage.setItem("products", JSON.stringify(DEFAULT_PRODUCTS));
+                console.log("Default products initialized");
+            }
+            
+            alert("Account created successfully! You can now login.");
+            window.location.href = "index.html";
+            
+        } catch (error) {
+            console.error("Signup error:", error);
+            
+            let errorMessage = "Failed to create account. ";
+            
+            switch(error.code) {
+                case 'auth/email-already-in-use':
+                    errorMessage = "This email is already registered. Please use a different email or login.";
+                    break;
+                case 'auth/weak-password':
+                    errorMessage = "Password is too weak. Please use at least 6 characters.";
+                    break;
+                case 'auth/invalid-email':
+                    errorMessage = "Please enter a valid email address.";
+                    break;
+                case 'auth/network-request-failed':
+                    errorMessage = "Network error. Please check your internet connection.";
+                    break;
+                default:
+                    errorMessage += error.message;
+            }
+            
+            alert(errorMessage);
+            
+        } finally {
+            submitBtn.innerText = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
